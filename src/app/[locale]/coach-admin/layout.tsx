@@ -15,11 +15,11 @@ export default async function CoachAdminLayout({ children, params }: { children:
     <Container className="py-10">
       <CoachNav
         arrItems={[
-          { strHref: strBase, strLabel: t.coach.nav.overview, bExact: true },
-          { strHref: `${strBase}/sessions`, strLabel: t.coach.nav.sessions },
-          { strHref: `${strBase}/students`, strLabel: t.coach.nav.students },
-          { strHref: `${strBase}/availability`, strLabel: t.coach.nav.availability },
-          { strHref: `${strBase}/revenue`, strLabel: t.coach.nav.revenue },
+          { strHref: strBase, strLabel: t.coach.nav.overview, eIcon: 'overview', bExact: true },
+          { strHref: `${strBase}/sessions`, strLabel: t.coach.nav.sessions, eIcon: 'sessions' },
+          { strHref: `${strBase}/students`, strLabel: t.coach.nav.students, eIcon: 'students' },
+          { strHref: `${strBase}/availability`, strLabel: t.coach.nav.availability, eIcon: 'availability' },
+          { strHref: `${strBase}/revenue`, strLabel: t.coach.nav.revenue, eIcon: 'revenue' },
         ]}
       />
       <div className="pt-8">{children}</div>

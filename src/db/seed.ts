@@ -22,6 +22,7 @@ import { rankToScore } from '@/domain/rank';
 import { TIERS, DIVISIONS } from '@/domain/enums';
 import { mockPuuidFor } from '@/integrations/riot/mock-riot-data-source';
 import { auditRepository } from '@/repositories/audit-repository';
+import { COACH_PROFILE_CONTENT } from './coach-profile-content';
 
 /**
  * Credenciales de prueba SOLO para desarrollo local (documentadas en README).
@@ -86,19 +87,10 @@ export async function seedDatabase(db: Database, dtNow: Date = new Date(), strPa
   if (!objCoach) throw new Error('No se pudo crear el coach');
   await db.insert(coachProfiles).values({
     userId: objCoach.id,
-    handle: 'Hexed',
-    headlineEs: 'Challenger por más de 3 años. Mid y jungla.',
-    headlineEn: 'Challenger for over 3 years. Mid and jungle.',
-    bioEs:
-      'Juego en la cima de la escalera clasificatoria desde hace más de tres años y transmito mis partidas explicando cada decisión. En las sesiones revisamos tus replays, detectamos los patrones que te cuestan partidas y salimos con un plan concreto para tus próximas 20 partidas.\n\nTrabajo sobre todo macro, manejo de oleadas, tempo de jungla y toma de decisiones en medio juego.',
-    bioEn:
-      "I've played at the top of the ranked ladder for over three years and stream my games explaining every decision. In sessions we review your replays, find the patterns that lose you games and leave with a concrete plan for your next 20 games.\n\nI mostly work on macro, wave management, jungle tempo and mid-game decision making.",
-    peakRank: 'Challenger',
-    peakLp: 1420,
-    yearsChallenger: 3,
-    mainRoles: ['MID', 'JUNGLE'],
-    // Reemplazar por los canales reales del coach.
-    channels: { twitch: 'https://www.twitch.tv/', youtube: 'https://www.youtube.com/', x: 'https://x.com/' },
+    ...COACH_PROFILE_CONTENT,
+    mainRoles: [...COACH_PROFILE_CONTENT.mainRoles],
+    secondaryRoles: [...COACH_PROFILE_CONTENT.secondaryRoles],
+    channels: { ...COACH_PROFILE_CONTENT.channels },
     timezone: COACH_TZ,
   });
 

@@ -31,6 +31,7 @@ export function SiteHeader({
         { href: `/${eLocale}/catalog`, label: t.nav.catalog },
         { href: `/${eLocale}#coach`, label: t.nav.coach },
         { href: `/${eLocale}#reviews`, label: t.nav.reviews },
+        { href: `/${eLocale}#contact`, label: t.nav.contact },
       ];
 
   const nodeAccount = objActor ? (

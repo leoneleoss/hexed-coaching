@@ -9,6 +9,8 @@ import { DemoBanner } from '@/components/layout/demo-banner';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TimezoneCookieSync } from '@/components/ui/local-time';
+import { MediaImage } from '@/components/media/media-image';
+import { MEDIA } from '@/lib/media';
 import '../globals.css';
 
 const fontDisplay = Chakra_Petch({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-chakra', display: 'swap' });
@@ -41,6 +43,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={eLocale} className={`${fontDisplay.variable} ${fontSans.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <TimezoneCookieSync />
+        {/* Fondo de campeones de toda la página (backgrounds/page.jpg): fijo, muy tenue y sin interacción. */}
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+          <MediaImage src={MEDIA.pageBackground} alt="" className="size-full object-cover opacity-[0.07]" />
+        </div>
         {isDemoMode() ? <DemoBanner eLocale={eLocale} t={t} /> : null}
         <SiteHeader eLocale={eLocale} t={t} objActor={objActor} />
         <main id="main" className="flex-1">

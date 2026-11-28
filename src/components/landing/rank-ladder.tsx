@@ -1,6 +1,7 @@
 import { TIERS, type Tier } from '@/domain/enums';
 import type { Dictionary } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
+import { RankEmblem } from '@/components/media/game-icons';
 
 /**
  * Elemento memorable del hero: la escalera de rangos real del juego, de Hierro a Retador.
@@ -21,7 +22,8 @@ export function RankLadder({ t, eStudentTier = 'GOLD' }: { t: Dictionary; eStude
           const nWidth = 34 + nIndex * 7.2; // peldaños que crecen hacia la cima
           return (
             <li key={eTier} className="flex items-center gap-3">
-              <span className={cn('w-28 shrink-0 text-right text-sm tabular sm:w-32', bOnPath ? 'text-bone' : 'text-mist/70')}>{t.tiers[eTier]}</span>
+              <span className={cn('w-24 shrink-0 text-right text-sm tabular sm:w-28', bOnPath ? 'text-bone' : 'text-mist/70')}>{t.tiers[eTier]}</span>
+              <RankEmblem eTier={eTier} strLabel="" size="sm" className={cn(!bOnPath && 'opacity-45')} />
               <div className="relative h-7 flex-1">
                 <div
                   className={cn(

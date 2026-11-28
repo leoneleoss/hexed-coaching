@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/money';
 import { getPageContext, resolveLocaleParam } from '@/lib/page-context';
 import { getServices } from '@/services/container';
 import { PaymentStatusBadge } from '@/components/booking/status-badge';
+import { PaymentLogo } from '@/components/payments/payment-logo';
 import { LocalTime } from '@/components/ui/local-time';
 import { Alert, PageHeader, Panel } from '@/components/ui/primitives';
 
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 const PROVIDER_NAMES = { STRIPE: 'Stripe', MERCADO_PAGO: 'Mercado Pago', PAYPAL: 'PayPal', MOCK: 'Mock' } as const;
+const LOGO_CLASS = 'size-4 text-mist';
 const RANGES = { '30d': 30, '90d': 90, '365d': 365 } as const;
 
 /** Ingresos por método de pago (HC-SRS-DASHC-06) y bitácora de auditoría (AUD-01). */
@@ -57,7 +59,10 @@ export default async function CoachRevenuePage({ params, searchParams }: { param
         <ul className="space-y-4">
           {arrRevenue.map((r) => (
             <li key={r.eProvider} className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-3" title={`${PROVIDER_NAMES[r.eProvider]}: ${fnMoney(r.curNet)}`}>
-              <span className="font-semibold">{PROVIDER_NAMES[r.eProvider]}</span>
+              <span className="flex items-center gap-2 font-semibold">
+                <PaymentLogo eProvider={r.eProvider} className={LOGO_CLASS} />
+                {PROVIDER_NAMES[r.eProvider]}
+              </span>
               <span className="h-6 rounded-r-[4px] bg-raised">
                 <span className="block h-full rounded-r-[4px] bg-hex" style={{ width: `${(r.curNet / curMaxNet) * 100}%`, minWidth: r.curNet > 0 ? '4px' : 0 }} />
               </span>
@@ -79,7 +84,12 @@ export default async function CoachRevenuePage({ params, searchParams }: { param
             <tbody className="tabular">
               {arrRevenue.map((r) => (
                 <tr key={r.eProvider} className="border-t border-line">
-                  <th scope="row" className="py-2 font-semibold">{PROVIDER_NAMES[r.eProvider]}</th>
+                  <th scope="row" className="py-2 font-semibold">
+                    <span className="flex items-center gap-2">
+                      <PaymentLogo eProvider={r.eProvider} className={LOGO_CLASS} />
+                      {PROVIDER_NAMES[r.eProvider]}
+                    </span>
+                  </th>
                   <td className="py-2 text-right">{r.nCount}</td>
                   <td className="py-2 text-right">{fnMoney(r.curGross)}</td>
                   <td className="py-2 text-right text-mist">{r.curRefunded > 0 ? `−${fnMoney(r.curRefunded)}` : "—"}</td>

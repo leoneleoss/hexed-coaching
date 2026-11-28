@@ -99,11 +99,17 @@ export function EmptyState({ children, action }: { children: ReactNode; action?:
   );
 }
 
-export function StatTile({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
+export function StatTile({ label, value, hint, icon, media }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; media?: ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-surface px-4 py-4">
-      <p className="text-sm text-mist">{label}</p>
-      <p className="tabular mt-1 font-display text-2xl font-semibold">{value}</p>
+      <p className="flex items-center gap-2 text-sm text-mist">
+        {icon}
+        {label}
+      </p>
+      <p className="tabular mt-1 flex items-center gap-2 font-display text-2xl font-semibold">
+        {media}
+        {value}
+      </p>
       {hint ? <p className="mt-1 text-xs text-mist">{hint}</p> : null}
     </div>
   );

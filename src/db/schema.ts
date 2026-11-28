@@ -125,6 +125,10 @@ export const coachProfiles = pgTable('coach_profiles', {
   peakLp: integer('peak_lp'),
   yearsChallenger: integer('years_challenger').notNull(),
   mainRoles: jsonb('main_roles').$type<string[]>().notNull().default([]),
+  secondaryRoles: jsonb('secondary_roles').$type<string[]>().notNull().default([]),
+  challengerSinceSeason: integer('challenger_since_season'),
+  peakLadderRank: integer('peak_ladder_rank'),
+  signatureChampion: text('signature_champion'),
   channels: jsonb('channels').$type<CoachChannels>().notNull().default({}),
   timezone: text('timezone').notNull().default('America/Mexico_City'),
 });
