@@ -1,0 +1,135 @@
+@import 'tailwindcss';
+
+/*
+ * Hexed Coaching — tokens de diseño.
+ * Tinta violácea + hueso; un solo acento "sigilo" violeta para acciones y
+ * menta solo para datos positivos (victorias, slots libres). Sin marcas de Riot.
+ */
+@theme {
+  --color-ink: #120e18;
+  --color-surface: #1b1624;
+  --color-raised: #251e31;
+  --color-line: #3a3048;
+  --color-line-strong: #54466a;
+  --color-bone: #eee8dc;
+  --color-mist: #a99fb8;
+  --color-hex: #b48cff;
+  --color-hex-deep: #8a63ea;
+  --color-on-hex: #170f26;
+  --color-signal: #6ee7c8;
+  --color-ember: #ff8f80;
+  --color-amber: #f2c46d;
+
+  --font-display: var(--font-chakra), 'Chakra Petch', system-ui, sans-serif;
+  --font-sans: var(--font-public), 'Public Sans', system-ui, sans-serif;
+
+  --radius-panel: 14px;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-hex);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-hex) 45%, transparent);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  /* Corte hexagonal: reservado para acciones primarias y paneles destacados. */
+  .cut {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  .cut-lg {
+    clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+  }
+  .field {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--color-line);
+    background: var(--color-ink);
+    padding: 0.55rem 0.8rem;
+    color: var(--color-bone);
+    transition: border-color 150ms ease;
+  }
+  .field:hover {
+    border-color: var(--color-line-strong);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-hex);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-ember);
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-bone);
+  }
+  .hint {
+    margin-top: 0.3rem;
+    font-size: 0.8125rem;
+    color: var(--color-mist);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes ladder-rise {
+  from {
+    transform: translateY(var(--rise-from, 120px));
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
