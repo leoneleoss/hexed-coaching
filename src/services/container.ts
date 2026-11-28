@@ -1,3 +1,5 @@
+import os from 'node:os';
+import path from 'node:path';
 import type { Database } from '@/db/client';
 import { getDb } from '@/db/client';
 import { DevOutboxEmailSender, ResendEmailSender } from '@/integrations/email/email-sender';
@@ -67,7 +69,10 @@ export async function createDefaultDeps(): Promise<ServiceDeps> {
     payments: createPaymentRegistry(env),
     riot: new CachedRiotClient(objSource, createDbRiotCacheStore(db), systemClock),
     email: env.RESEND_API_KEY ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM) : new DevOutboxEmailSender(),
-    storage: env.BLOB_READ_WRITE_TOKEN ? new VercelBlobReplayStorage(env.BLOB_READ_WRITE_TOKEN) : new LocalDiskReplayStorage(),
+    // En Vercel el disco del proyecto es de solo lectura: sin Blob se usa /tmp (efímero, solo para demos).
+    storage: env.BLOB_READ_WRITE_TOKEN
+      ? new VercelBlobReplayStorage(env.BLOB_READ_WRITE_TOKEN)
+      : new LocalDiskReplayStorage(process.env.VERCEL ? path.join(os.tmpdir(), 'hexed-uploads') : undefined),
     strAppUrl: env.APP_URL.replace(/\/$/, ''),
     strRiotPlatform: env.RIOT_DEFAULT_PLATFORM,
     strRiotRegion: env.RIOT_DEFAULT_REGION,

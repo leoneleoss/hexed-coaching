@@ -72,7 +72,8 @@ function rankStepsBelow(eTier: Tier, eDivision: Division | null, nLp: number, nS
 }
 
 export async function seedDatabase(db: Database, dtNow: Date = new Date(), strPassword = SEED_DEFAULT_PASSWORD) {
-  const [{ n: nExisting } = { n: 0 }] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
+  // Se omite solo si ya hay un coach: así puede sembrarse una base donde alguien ya se registró.
+  const [{ n: nExisting } = { n: 0 }] = await db.select({ n: sql<number>`count(*)::int` }).from(users).where(sql`${users.role} = 'COACH_ADMIN'`);
   if (nExisting > 0) return { bSkipped: true };
 
   const strHash = await bcrypt.hash(strPassword, 10);
@@ -244,10 +245,11 @@ export async function seedDatabase(db: Database, dtNow: Date = new Date(), strPa
         replayUrl: dto.eKind === 'VOD_REVIEW' ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' : null,
         studentNotes: dto.strNotes ?? null,
         holdExpiresAt: dto.eStatus === 'PENDING_PAYMENT' ? new Date(dtNow.getTime() + 15 * 60_000) : null,
-        cancelledAt: dto.eStatus === 'CANCELLED' || dto.eStatus === 'REFUNDED' ? new Date(dtStart.getTime() - 3 * 86_400_000) : null,
+        cancelledAt: dto.eStatus === 'CANCELLED' || dto.eStatus === 'REFUNDED' ? new Date(Math.min(dtStart.getTime() - 3 * 86_400_000, dtNow.getTime() - 3_600_000)) : null,
         cancelledBy: dto.eStatus === 'CANCELLED' || dto.eStatus === 'REFUNDED' ? objStudent.id : null,
         cancelReason: dto.eStatus === 'CANCELLED' || dto.eStatus === 'REFUNDED' ? 'Se me cruzó un examen.' : null,
-        createdAt: new Date(dtStart.getTime() - 5 * 86_400_000),
+        // Nunca en el futuro: una reserva próxima se "creó" horas antes de ejecutar el seed (DEF-01).
+        createdAt: new Date(Math.min(dtStart.getTime() - 5 * 86_400_000, dtNow.getTime() - (nReceipt + 2) * 3_600_000)),
       })
       .returning();
     if (!objBooking) return null;
@@ -278,7 +280,7 @@ export async function seedDatabase(db: Database, dtNow: Date = new Date(), strPa
     await auditRepository.append(db, { ...objAuditBase, strActorId: null, strAction: 'PAYMENT_SUCCEEDED' }, dtPaid);
     await db.insert(bookingEvents).values({ bookingId: objBooking.id, eventType: 'PAYMENT_SUCCEEDED', fromStatus: 'PENDING_PAYMENT', toStatus: 'CONFIRMED', occurredAt: dtPaid });
     if (dto.bRefunded) {
-      const dtRefund = new Date(dtStart.getTime() - 2 * 86_400_000);
+      const dtRefund = new Date(Math.min(dtStart.getTime() - 2 * 86_400_000, dtNow.getTime() - 1_800_000));
       const [objRefund] = await db
         .insert(refunds)
         .values({ paymentId: objPayment.id, amount: objPayment.amount, status: 'SUCCEEDED', providerRefundId: `${strCheckout}_refund`, reason: 'Cancelación con más de 24 h', requestedBy: objCoach!.id, processedAt: dtRefund })
@@ -288,6 +290,18 @@ export async function seedDatabase(db: Database, dtNow: Date = new Date(), strPa
         await auditRepository.append(db, { ...objRefundAudit, strAction: 'REFUND_REQUESTED' }, dtRefund);
         await auditRepository.append(db, { ...objRefundAudit, strAction: 'REFUND_SUCCEEDED' }, new Date(dtRefund.getTime() + 2000));
       }
+    }
+    // Historial coherente con el estado final (lo que muestra el detalle de la sesión).
+    if (objBooking.cancelledAt) {
+      await db.insert(bookingEvents).values({ bookingId: objBooking.id, eventType: 'STUDENT_CANCEL', fromStatus: 'CONFIRMED', toStatus: 'CANCELLED', actorId: objStudent.id, occurredAt: objBooking.cancelledAt });
+    }
+    if (dto.eStatus === 'REFUNDED') {
+      const dtRefunded = new Date(Math.min(dtStart.getTime() - 2 * 86_400_000, dtNow.getTime() - 1_800_000) + 2000);
+      await db.insert(bookingEvents).values({ bookingId: objBooking.id, eventType: 'REFUND_SUCCEEDED', fromStatus: 'CANCELLED', toStatus: 'REFUNDED', actorId: objCoach!.id, occurredAt: dtRefunded });
+    }
+    if (dto.eStatus === 'COMPLETED' || dto.eStatus === 'NO_SHOW') {
+      const eEvent = dto.eStatus === 'COMPLETED' ? 'MARK_COMPLETED' : 'MARK_NO_SHOW';
+      await db.insert(bookingEvents).values({ bookingId: objBooking.id, eventType: eEvent, fromStatus: 'CONFIRMED', toStatus: dto.eStatus, actorId: objCoach!.id, occurredAt: objBooking.scheduledEndUtc });
     }
     return objBooking;
   }

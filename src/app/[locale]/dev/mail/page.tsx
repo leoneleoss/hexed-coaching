@@ -1,17 +1,31 @@
 import { notFound } from 'next/navigation';
 import { emailOutboxRepository } from '@/repositories/misc-repository';
-import { isProduction } from '@/lib/env';
+import { userRepository } from '@/repositories/user-repository';
+import { requireActor } from '@/lib/auth';
+import { isDemoMode, isProduction } from '@/lib/env';
 import { getPageContext } from '@/lib/page-context';
 import { getServices } from '@/services/container';
 import { LocalTime } from '@/components/ui/local-time';
 import { Badge, Container, EmptyState, PageHeader } from '@/components/ui/primitives';
 
-/** Buzón local: muestra los correos generados cuando no hay RESEND_API_KEY. Nunca en producción. */
+/**
+ * Buzón local: muestra los correos generados cuando no hay RESEND_API_KEY.
+ * En producción solo existe con DEMO_MODE y exige sesión: cada usuario ve únicamente
+ * sus propios correos, para que nadie lea enlaces de recuperación de contraseña ajenos.
+ */
 export default async function DevMailPage({ params }: { params: Promise<{ locale: string }> }) {
-  if (isProduction()) notFound();
-  const { t, strTimezone, strIntl } = await getPageContext(params);
+  if (isProduction() && !isDemoMode()) notFound();
+  const { eLocale, t, strTimezone, strIntl } = await getPageContext(params);
   const services = await getServices();
-  const arrMails = await emailOutboxRepository.listRecent(services.deps.db, 30);
+  let arrMails;
+  if (isProduction()) {
+    const objActor = await requireActor(eLocale);
+    const objUser = await userRepository.findById(services.deps.db, objActor.strUserId);
+    if (!objUser) notFound();
+    arrMails = await emailOutboxRepository.listRecentForRecipient(services.deps.db, objUser.email, 30);
+  } else {
+    arrMails = await emailOutboxRepository.listRecent(services.deps.db, 30);
+  }
   return (
     <Container className="py-12">
       <PageHeader title={t.dev.mailTitle} />

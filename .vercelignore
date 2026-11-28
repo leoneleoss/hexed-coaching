@@ -1,0 +1,11 @@
+# No subir datos locales, documentos ni artefactos al despliegue.
+.pglite
+.uploads
+.next
+node_modules
+docs
+*.pdf
+*.doc
+*.docx
+.env*
+!.env.example
