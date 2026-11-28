@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import { Chakra_Petch, Public_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { LOCALES } from '@/domain/enums';
+import { isDemoMode } from '@/lib/env';
 import { getDictionary } from '@/lib/i18n';
 import { getPageContext, resolveLocaleParam } from '@/lib/page-context';
+import { DemoBanner } from '@/components/layout/demo-banner';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { TimezoneCookieSync } from '@/components/ui/local-time';
@@ -39,6 +41,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     <html lang={eLocale} className={`${fontDisplay.variable} ${fontSans.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <TimezoneCookieSync />
+        {isDemoMode() ? <DemoBanner eLocale={eLocale} t={t} /> : null}
         <SiteHeader eLocale={eLocale} t={t} objActor={objActor} />
         <main id="main" className="flex-1">
           {children}

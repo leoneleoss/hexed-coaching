@@ -28,7 +28,8 @@ export function getMockWebhookSecret(env: AppEnv = getEnv()): string {
  * (pasarela principal según la mitigación de riesgos del SRS), luego Mercado Pago y Stripe.
  */
 export function createPaymentRegistry(env: AppEnv = getEnv()): PaymentGatewayRegistry {
-  const bAllowMock = env.NODE_ENV !== 'production';
+  // En producción solo se permite el mock si el despliegue es una demostración explícita.
+  const bAllowMock = env.NODE_ENV !== 'production' || env.DEMO_MODE;
   const strMockSecret = getMockWebhookSecret(env);
   const mapGateways = new Map<PaymentProvider, PaymentGatewayAdapter>();
 

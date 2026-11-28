@@ -11,3 +11,8 @@ next-env.d.ts
 
 # Claude Code (local)
 .claude/settings.local.json
+
+# Vercel y variables locales
+.vercel
+.env*
+!.env.example

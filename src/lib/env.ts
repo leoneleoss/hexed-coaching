@@ -36,6 +36,15 @@ const EnvSchema = z.object({
   BLOB_READ_WRITE_TOKEN: strOptional,
   REPLAY_MAX_MB: z.coerce.number().positive().default(100),
   CRON_SECRET: strOptional,
+  /**
+   * Modo demostración para un despliegue de presentación: habilita las pasarelas de
+   * prueba (sin cargos reales) y el buzón /dev/mail aun con NODE_ENV=production.
+   * Nunca activarlo en un despliegue con clientes reales.
+   */
+  DEMO_MODE: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().toLowerCase() === 'true'),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
@@ -67,6 +76,11 @@ export function getAuthSecret(): Uint8Array {
 
 export function isProduction(): boolean {
   return getEnv().NODE_ENV === 'production';
+}
+
+/** true cuando el despliegue es una demostración (DEMO_MODE=true). */
+export function isDemoMode(): boolean {
+  return getEnv().DEMO_MODE;
 }
 
 /** Solo para pruebas: fuerza la relectura del entorno. */

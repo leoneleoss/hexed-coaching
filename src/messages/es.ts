@@ -338,6 +338,7 @@ export const es = {
     payments: 'Pagos procesados por PayPal, Mercado Pago y Stripe. Nunca almacenamos datos de tarjeta.',
   },
   dev: { mailTitle: 'Buzón de desarrollo', mailEmpty: 'Todavía no se ha enviado ningún correo.' },
+  demo: { banner: 'Demostración: los pagos son simulados y no se realiza ningún cargo real.', mailLink: 'Ver correos enviados' },
 };
 
 type DeepStringify<T> = T extends string

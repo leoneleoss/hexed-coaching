@@ -339,4 +339,5 @@ export const en: Dictionary = {
     payments: 'Payments processed by PayPal, Mercado Pago and Stripe. We never store card data.',
   },
   dev: { mailTitle: 'Development mailbox', mailEmpty: 'No emails have been sent yet.' },
+  demo: { banner: 'Demo: payments are simulated and no real charge is made.', mailLink: 'View sent emails' },
 };

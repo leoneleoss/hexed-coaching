@@ -142,6 +142,9 @@ export const emailOutboxRepository = {
   async listRecent(db: DbExecutor, nLimit = 50) {
     return db.select().from(emailOutbox).orderBy(desc(emailOutbox.createdAt)).limit(nLimit);
   },
+  async listRecentForRecipient(db: DbExecutor, strToAddress: string, nLimit = 50) {
+    return db.select().from(emailOutbox).where(eq(emailOutbox.toAddress, strToAddress)).orderBy(desc(emailOutbox.createdAt)).limit(nLimit);
+  },
   async listByTemplate(db: DbExecutor, eTemplate: EmailTemplate) {
     return db.select().from(emailOutbox).where(eq(emailOutbox.template, eTemplate)).orderBy(asc(emailOutbox.createdAt));
   },

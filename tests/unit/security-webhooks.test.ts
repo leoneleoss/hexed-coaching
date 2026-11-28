@@ -58,6 +58,11 @@ describe('Validación de firmas de webhooks', () => {
     const objDev = createPaymentRegistry({ ...getEnv(), NODE_ENV: 'development' });
     expect(objDev.listAvailable().map((g) => g.eProvider)).toEqual(['PAYPAL', 'MERCADO_PAGO', 'STRIPE']);
   });
+
+  it('solo con DEMO_MODE explícito habilita pasarelas de prueba en producción', () => {
+    const objDemo = createPaymentRegistry({ ...getEnv(), NODE_ENV: 'production', DEMO_MODE: true });
+    expect(objDemo.listAvailable().map((g) => g.eProvider)).toEqual(['PAYPAL', 'MERCADO_PAGO', 'STRIPE']);
+  });
 });
 
 describe('Sesión JWT con expiración (HC-SRS-SEC-03)', () => {
