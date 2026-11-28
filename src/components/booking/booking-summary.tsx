@@ -1,4 +1,5 @@
 import type { BookingRow, FeedbackRow, PaymentRow, SessionTypeRow } from '@/db/schema';
+import { PaymentLogo } from '@/components/payments/payment-logo';
 import type { Locale } from '@/domain/enums';
 import type { Dictionary } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
@@ -6,7 +7,6 @@ import { LocalTime } from '@/components/ui/local-time';
 import { Panel } from '@/components/ui/primitives';
 import { BookingStatusBadge, PaymentStatusBadge } from './status-badge';
 
-const PROVIDER_NAMES = { STRIPE: 'Stripe', MERCADO_PAGO: 'Mercado Pago', PAYPAL: 'PayPal', MOCK: 'Mock' } as const;
 const RECEIPT_STATUSES = new Set(['SUCCEEDED', 'REFUND_PENDING', 'REFUND_FAILED', 'REFUNDED']);
 
 export function BookingDetails({
@@ -90,8 +90,8 @@ export function PaymentsTable({ arrPayments, eLocale, t, strIntl, strTimezone }:
         {arrPayments.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <div>
-              <p className="font-semibold">
-                {PROVIDER_NAMES[p.provider]} <span className="tabular font-normal text-mist">{formatMoney(p.amount, p.currency, eLocale)}</span>
+              <p className="flex items-center gap-2 font-semibold">
+                <PaymentLogo eProvider={p.provider} bShowName className="size-4 text-mist" /> <span className="tabular font-normal text-mist">{formatMoney(p.amount, p.currency, eLocale)}</span>
               </p>
               <p className="text-sm text-mist">
                 <LocalTime iso={(p.paidAt ?? p.createdAt).toISOString()} locale={strIntl} fallbackTimeZone={strTimezone} options={{ dateStyle: 'medium', timeStyle: 'short' }} />

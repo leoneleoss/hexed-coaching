@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { PaymentLogo } from '@/components/payments/payment-logo';
 import { isMockGateway } from '@/integrations/payments/registry';
 import { paymentRepository } from '@/repositories/payment-repository';
 import { mockCheckoutDecisionAction } from '@/app/actions/booking-actions';
@@ -30,8 +31,8 @@ export default async function MockCheckoutPage({
   return (
     <Container className="max-w-lg py-16">
       <Panel>
-        <p className="text-sm font-semibold text-amber">{t.common.sandbox}</p>
-        <h1 className="mt-1 text-2xl font-semibold">
+        <h1 className="flex items-center gap-3 text-2xl font-semibold">
+          <PaymentLogo eProvider={objData.payment.provider} className="size-6 text-hex" />
           {t.checkout.mockTitle}: {objGateway.strDisplayName}
         </h1>
         <Alert tone="amber" className="mt-4">

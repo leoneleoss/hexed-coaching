@@ -5,6 +5,7 @@ import { cancelBookingAction, rescheduleAction, startCheckoutAction } from '@/ap
 import type { Locale, PaymentProvider } from '@/domain/enums';
 import type { Dictionary } from '@/lib/i18n';
 import { Field, FormMessage, INITIAL_ACTION_STATE, SubmitButton, TextInput } from '@/components/ui/form';
+import { PaymentLogo } from '@/components/payments/payment-logo';
 import { SlotPicker, type SlotOption } from './slot-picker';
 
 /** Selección de pasarela (HC-SRS-PAY-01..04). */
@@ -23,16 +24,15 @@ export function PayOptions({
   return (
     <div className="space-y-4">
       <FormMessage state={objState} />
+      {arrGateways.some((g) => g.bIsSandbox) ? <p className="text-sm text-amber">{t.common.sandbox}</p> : null}
       <div className="grid gap-3 sm:grid-cols-3">
         {arrGateways.map((g) => (
           <form key={g.eProvider} action={fnAction}>
             <input type="hidden" name="eLocale" value={eLocale} />
             <input type="hidden" name="strBookingId" value={strBookingId} />
             <input type="hidden" name="eProvider" value={g.eProvider} />
-            <SubmitButton variant="secondary" className="h-full w-full flex-col gap-0.5 py-3">
-              <span className="text-xs text-mist">{t.booking.payButton}</span>
-              <span className="font-display text-base font-semibold">{g.strDisplayName}</span>
-              {g.bIsSandbox ? <span className="text-xs text-amber">{t.common.sandbox}</span> : null}
+            <SubmitButton variant="secondary" className="h-full min-h-14 w-full py-3" aria-label={`${t.booking.payButton} ${g.strDisplayName}`}>
+              <PaymentLogo eProvider={g.eProvider} bShowName strNameClassName="font-display text-base font-semibold" />
             </SubmitButton>
           </form>
         ))}

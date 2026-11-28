@@ -6,6 +6,11 @@ import { refreshRiotStatsAction } from '@/app/actions/profile-actions';
 import type { StudentGameStats } from '@/services/riot-stats-service';
 import { Alert, buttonClasses, Panel, StatTile } from '@/components/ui/primitives';
 import { LocalTime } from '@/components/ui/local-time';
+import { Crosshair, Flag, Trophy, TrendingUp } from 'lucide-react';
+import { normalizeRole } from '@/lib/media';
+import { ChampionIcon, RankEmblem, RoleIcon } from '@/components/media/game-icons';
+
+const TILE_ICON = 'size-4 text-hex';
 
 function RetryForm({ eLocale, t, strStudentId }: { eLocale: Locale; t: Dictionary; strStudentId?: string }) {
   return (
@@ -46,6 +51,7 @@ export function GameStatsPanel({
 }) {
   const strTarget = objGoals?.eTargetTier ? formatRank(objGoals.eTargetTier, objGoals.strTargetDivision as never, null, t.tiers) : '—';
   const strRole = objGoals?.strMainRole ? (t.roles[objGoals.strMainRole as keyof typeof t.roles] ?? objGoals.strMainRole) : '—';
+  const eMainRole = normalizeRole(objGoals?.strMainRole);
 
   if (bRiotDown) {
     return (
@@ -108,10 +114,32 @@ export function GameStatsPanel({
       {objStats.bIsMockData ? <p className="mt-3 text-xs text-mist">{t.student.mockData}</p> : null}
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label={t.student.currentRank} value={objSolo ? formatRank(objSolo.eTier, objSolo.eDivision, null, t.tiers) : '—'} hint={objSolo ? `${objSolo.nLp} LP` : undefined} />
-        <StatTile label={t.student.targetRank} value={strTarget} hint={`${t.student.mainRole}: ${strRole}`} />
-        <StatTile label={t.student.kda} value={objStats.fKda ?? '—'} />
-        <StatTile label={t.student.winRate} value={objStats.fWinRate !== null ? `${Math.round(objStats.fWinRate * 100)}%` : '—'} hint={`${objStats.arrRecentMatches.length} ${t.student.games}`} />
+        <StatTile
+          label={t.student.currentRank}
+          icon={<TrendingUp aria-hidden className={TILE_ICON} strokeWidth={1.75} />}
+          media={objSolo ? <RankEmblem eTier={objSolo.eTier} strLabel="" size="md" /> : null}
+          value={objSolo ? formatRank(objSolo.eTier, objSolo.eDivision, null, t.tiers) : '—'}
+          hint={objSolo ? `${objSolo.nLp} LP` : undefined}
+        />
+        <StatTile
+          label={t.student.targetRank}
+          icon={<Flag aria-hidden className={TILE_ICON} strokeWidth={1.75} />}
+          media={objGoals?.eTargetTier ? <RankEmblem eTier={objGoals.eTargetTier} strLabel="" size="md" /> : null}
+          value={strTarget}
+          hint={
+            <span className="flex items-center gap-1.5">
+              {eMainRole ? <RoleIcon eRole={eMainRole} strLabel="" className="size-4" /> : null}
+              {t.student.mainRole}: {strRole}
+            </span>
+          }
+        />
+        <StatTile label={t.student.kda} icon={<Crosshair aria-hidden className={TILE_ICON} strokeWidth={1.75} />} value={objStats.fKda ?? '—'} />
+        <StatTile
+          label={t.student.winRate}
+          icon={<Trophy aria-hidden className={TILE_ICON} strokeWidth={1.75} />}
+          value={objStats.fWinRate !== null ? `${Math.round(objStats.fWinRate * 100)}%` : '—'}
+          hint={`${objStats.arrRecentMatches.length} ${t.student.games}`}
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
@@ -121,9 +149,7 @@ export function GameStatsPanel({
             {objStats.arrTopChampions.map((c) => (
               <li key={c.strChampion} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-ink px-3 py-2 text-sm">
                 <span className="flex items-center gap-2.5">
-                  <span aria-hidden className="flex size-7 items-center justify-center rounded-md bg-raised font-display text-xs font-semibold text-hex">
-                    {c.strChampion.slice(0, 2)}
-                  </span>
+                  <ChampionIcon strChampion={c.strChampion} />
                   <span className="font-semibold">{c.strChampion}</span>
                 </span>
                 <span className="tabular text-mist">
@@ -136,7 +162,7 @@ export function GameStatsPanel({
         <div>
           <h3 className="text-base font-semibold">{t.student.recentMatches}</h3>
           <div className="mt-3 overflow-x-auto rounded-lg border border-line">
-            <table className="w-full min-w-[26rem] text-sm">
+            <table className="w-full min-w-[30rem] text-sm">
               <caption className="sr-only">{t.student.recentMatches}</caption>
               <thead className="bg-raised text-left text-xs text-mist">
                 <tr>
@@ -145,6 +171,9 @@ export function GameStatsPanel({
                   </th>
                   <th scope="col" className="px-3 py-2 font-semibold">
                     {eLocale === 'en' ? 'Champion' : 'Campeón'}
+                  </th>
+                  <th scope="col" className="px-3 py-2 font-semibold">
+                    {eLocale === 'en' ? 'Lane' : 'Línea'}
                   </th>
                   <th scope="col" className="px-3 py-2 font-semibold">
                     K/D/A
@@ -163,7 +192,18 @@ export function GameStatsPanel({
                     <td className="px-3 py-2">
                       <span className={m.bWin ? 'font-semibold text-signal' : 'font-semibold text-ember'}>{m.bWin ? t.student.win : t.student.loss}</span>
                     </td>
-                    <td className="px-3 py-2">{m.strChampion}</td>
+                    <td className="px-3 py-2">
+                      <span className="flex items-center gap-2">
+                        <ChampionIcon strChampion={m.strChampion} />
+                        {m.strChampion}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2">
+                      {(() => {
+                        const eRole = normalizeRole(m.strRole);
+                        return eRole ? <RoleIcon eRole={eRole} strLabel={t.roles[eRole]} /> : '—';
+                      })()}
+                    </td>
                     <td className="tabular px-3 py-2">
                       {m.nKills}/{m.nDeaths}/{m.nAssists}
                     </td>

@@ -15,6 +15,20 @@
       "when": 1795826710485,
       "tag": "0001_audit_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795850734390,
+      "tag": "0002_coach_profile_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795851445237,
+      "tag": "0003_coach_copy_cleanup",
+      "breakpoints": true
     }
   ]
 }
